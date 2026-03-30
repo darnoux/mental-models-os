@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mental Models OS</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --gray-900: #111827;
+      --gray-700: #374151;
+      --gray-500: #6b7280;
+      --gray-300: #d1d5db;
+      --gray-100: #f3f4f6;
+      --gray-50: #f9fafb;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --blue-mid: #93c5fd;
+      --white: #ffffff;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Space Mono', 'Courier New', monospace;
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-5: 40px;
+      --space-6: 48px;
+      --space-8: 64px;
+      --space-10: 80px;
+      --space-12: 96px;
+      --radius: 6px;
+      --radius-lg: 12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--white);
+      color: var(--gray-900);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h1, h2, h3, h4 { line-height: 1.2; color: var(--black); }
+
+    h1 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; letter-spacing: -0.03em; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.02em; }
+    h3 { font-size: 1.125rem; font-weight: 600; }
+    h4 { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); }
+
+    p { font-size: 1rem; color: var(--gray-700); }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+
+    /* ===== LAYOUT ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 var(--space-3);
+    }
+
+    section {
+      padding: var(--space-12) 0;
+    }
+
+    section:nth-child(even) {
+      background: var(--gray-50);
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-100);
+      padding: var(--space-2) var(--space-3);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--black);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: var(--space-3);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--black);
+      text-decoration: none;
+    }
+
+    /* ===== HERO ===== */
+    #hero {
+      padding: var(--space-12) 0 var(--space-10);
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: var(--space-2);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      margin-bottom: var(--space-2);
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--gray-700);
+      margin-bottom: var(--space-3);
+      line-height: 1.5;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--gray-500);
+      max-width: 480px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.15s;
+      text-decoration: none;
+      min-height: 44px;
+      min-width: 44px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { opacity: 0.85; text-decoration: none; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--black);
+      border: 1.5px solid var(--gray-300);
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-terminal {
+      background: var(--gray-900);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.12);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      background: #1f2937;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-body {
+      padding: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.8;
+    }
+
+    .t-prompt { color: #6ee7b7; }
+    .t-cmd { color: #93c5fd; }
+    .t-output { color: #d1d5db; }
+    .t-comment { color: #6b7280; }
+    .t-highlight { color: #fde68a; }
+    .t-dim { color: #4b5563; }
+
+    /* ===== HOW IT WORKS ===== */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 40px;
+      left: 25%;
+      right: 25%;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--gray-300), var(--blue), var(--gray-300));
+      z-index: 0;
+    }
+
+    .step-card {
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      position: relative;
+      z-index: 1;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+    }
+
+    .step-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--black);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+      position: relative;
+    }
+
+    .step-title { margin-bottom: var(--space-1); }
+
+    .step-examples {
+      margin-top: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-example {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      background: var(--gray-50);
+      border-left: 2px solid var(--gray-300);
+      padding: 4px 8px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .step-command {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: var(--space-2);
+    }
+
+    .mini-brief {
+      background: var(--gray-900);
+      border-radius: 8px;
+      padding: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: 1.7;
+    }
+
+    .brief-line { color: #d1d5db; }
+    .brief-label { color: #6ee7b7; }
+    .brief-value { color: #93c5fd; }
+
+    /* ===== SECTION HEADERS ===== */
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: var(--space-2);
+    }
+
+    .section-header p {
+      font-size: 1.125rem;
+      color: var(--gray-500);
+      max-width: 560px;
+      margin: var(--space-1) auto 0;
+    }
+
+    /* ===== CHAIN VISUALIZATION ===== */
+    .chain-examples {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .chain-example {
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .chain-header {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1.5px solid var(--gray-100);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .chain-question {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--black);
+    }
+
+    .chain-badge {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--gray-500);
+      background: var(--gray-100);
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .chain-flow {
+      padding: var(--space-4);
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .chain-node {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateX(-12px);
+      animation: slideIn 0.4s ease forwards;
+    }
+
+    .chain-node:nth-child(1)  { animation-delay: 0.1s; }
+    .chain-node:nth-child(3)  { animation-delay: 0.25s; }
+    .chain-node:nth-child(5)  { animation-delay: 0.4s; }
+    .chain-node:nth-child(7)  { animation-delay: 0.55s; }
+    .chain-node:nth-child(9)  { animation-delay: 0.7s; }
+    .chain-node:nth-child(11) { animation-delay: 0.85s; }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .chain-box {
+      width: 128px;
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: default;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .chain-box:hover {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      transform: translateY(-3px);
+    }
+
+    .chain-box:hover .chain-node-name {
+      color: var(--blue);
+    }
+
+    .chain-box:hover .chain-node-insight {
+      color: var(--gray-700);
+    }
+
+    .chain-node-name {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 4px;
+      transition: color 0.2s;
+    }
+
+    .chain-node-insight {
+      font-size: 0.6875rem;
+      color: var(--gray-500);
+      line-height: 1.4;
+      transition: color 0.2s;
+    }
+
+    .chain-arrow {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      margin-top: 20px;
+      opacity: 0;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .chain-arrow:nth-child(2)  { animation-delay: 0.2s; }
+    .chain-arrow:nth-child(4)  { animation-delay: 0.35s; }
+    .chain-arrow:nth-child(6)  { animation-delay: 0.5s; }
+    .chain-arrow:nth-child(8)  { animation-delay: 0.65s; }
+    .chain-arrow:nth-child(10) { animation-delay: 0.8s; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .chain-arrow svg {
+      width: 20px;
+      height: 20px;
+      color: var(--gray-300);
+    }
+
+    .chain-node.chain-result .chain-box {
+      background: var(--black);
+      border-color: var(--black);
+    }
+
+    .chain-node.chain-result .chain-node-name {
+      color: #6ee7b7;
+    }
+
+    .chain-node.chain-result .chain-node-insight {
+      color: #9ca3af;
+    }
+
+    .chain-node.chain-result .chain-box:hover {
+      background: #1f2937;
+      border-color: var(--black);
+    }
+
+    .chain-node.chain-result .chain-box:hover .chain-node-name {
+      color: #6ee7b7;
+    }
+
+    /* ===== LIBRARY ===== */
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-2);
+      margin-top: var(--space-5);
+    }
+
+    .lib-category {
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .lib-category:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .lib-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-2);
+    }
+
+    .lib-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .lib-cat-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--black);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .lib-models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .lib-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--gray-500);
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      padding: 2px 6px;
+      border-radius: 3px;
+      line-height: 1.6;
+    }
+
+    .lib-count {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--blue);
+      margin-top: 8px;
+    }
+
+    /* ===== QUICK START ===== */
+    .qs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+      align-items: start;
+      margin-top: var(--space-5);
+    }
+
+    .qs-code-block {
+      background: var(--gray-900);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .qs-code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #1f2937;
+    }
+
+    .qs-code-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .qs-code-body {
+      padding: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 2.1;
+    }
+
+    .qs-line { display: flex; gap: 12px; }
+    .qs-cmd { color: #93c5fd; white-space: nowrap; }
+    .qs-arg { color: #fde68a; }
+    .qs-comment { color: #6b7280; }
+
+    .qs-cards {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .qs-card {
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      background: var(--white);
+    }
+
+    .qs-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .qs-card-num {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qs-card-label {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--black);
+    }
+
+    .qs-card p {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--black);
+      color: #9ca3af;
+      padding: var(--space-6) var(--space-3);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .footer-logo {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .footer-meta {
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-meta a {
+      color: #6ee7b7;
+    }
+
+    .footer-meta a:hover {
+      color: var(--white);
+    }
+
+    .footer-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #4b5563;
+    }
+
+    /* ===== DIVIDER ===== */
+    hr {
+      border: none;
+      border-top: 1px solid var(--gray-100);
+      margin: var(--space-6) 0;
+    }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--gray-500);
+      background: var(--gray-100);
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    /* ===== PULSE ANIMATION ===== */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .pulse { animation: pulse 2s ease infinite; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: var(--space-5);
+      }
+
+      .steps::before { display: none; }
+
+      .steps {
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+      }
+
+      .library-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .qs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      section { padding: var(--space-8) 0; }
+
+      .nav-links {
+        display: none;
+      }
+
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.375rem; }
+
+      .hero-ctas {
+        flex-direction: column;
+      }
+
+      .btn { width: 100%; }
+
+      .library-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chain-flow {
+        padding: var(--space-3) var(--space-2);
+      }
+
+      .chain-box {
+        width: 108px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Mental Models OS</a>
+    <ul class="nav-links">
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#chaining">Chaining</a></li>
+      <li><a href="#library">Library</a></li>
+      <li><a href="#quick-start">Quick start</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="badge-dot pulse"></span>
+          80 operational mental models
+        </div>
+        <h1 class="hero-title">Mental<br>Models OS</h1>
+        <p class="hero-subtitle">Give your brain better infrastructure for decision-making.</p>
+        <p class="hero-desc">Not content you read. Infrastructure you run. 80 mental models built as Claude Code skills, with model chaining that compounds insights into a Decision Brief.</p>
+        <div class="hero-ctas">
+          <a href="#quick-start" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8h8M9 5l3 3-3 3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Get started
+          </a>
+          <a href="#chaining" class="btn btn-outline">See chaining examples</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-terminal">
+          <div class="terminal-bar">
+            <div class="dot dot-red"></div>
+            <div class="dot dot-yellow"></div>
+            <div class="dot dot-green"></div>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$</span> <span class="t-cmd">/think</span> <span class="t-highlight">"Should we go enterprise?"</span></div>
+            <div class="t-dim"> </div>
+            <div class="t-comment">Classifying decision: strategy / high stakes</div>
+            <div class="t-comment">Recommending chain...</div>
+            <div class="t-dim"> </div>
+            <div class="t-output">Chain: <span class="t-highlight">first-principles</span></div>
+            <div class="t-output">     &gt; <span class="t-highlight">inversion</span></div>
+            <div class="t-output">     &gt; <span class="t-highlight">second-order</span></div>
+            <div class="t-output">     &gt; <span class="t-highlight">trade-offs</span></div>
+            <div class="t-dim"> </div>
+            <div class="t-comment">Running model 1/4: first-principles</div>
+            <div class="t-output">Core truth: enterprise wants outcomes,</div>
+            <div class="t-output">not features. Current ICP is misaligned.</div>
+            <div class="t-dim"> </div>
+            <div class="t-comment">Running model 2/4: inversion</div>
+            <div class="t-output">What kills this? 18-mo sales cycles with</div>
+            <div class="t-output">no land-and-expand path. Risk: critical.</div>
+            <div class="t-dim"> </div>
+            <div class="t-comment">Synthesizing Decision Brief...</div>
+            <div class="t-dim"> </div>
+            <div><span class="t-prompt">$</span> <span class="t-highlight pulse">_</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">How it works</div>
+      <h2>Three steps to a Decision Brief</h2>
+      <p>Pick a decision, run the right models in sequence, get a synthesized recommendation.</p>
+    </div>
+    <div class="steps">
+      <!-- Step 1 -->
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3 class="step-title">Pick a decision</h3>
+        <p style="font-size: 0.9375rem; color: var(--gray-500); margin-bottom: 12px;">Any decision that matters. Strategy, pricing, hiring, product, life choices.</p>
+        <div class="step-examples">
+          <div class="step-example">"Should I raise prices?"</div>
+          <div class="step-example">"Should I enter this market?"</div>
+          <div class="step-example">"Should I quit this project?"</div>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3 class="step-title">Run a model or chain</h3>
+        <p style="font-size: 0.9375rem; color: var(--gray-500); margin-bottom: 12px;">Let <code>/think</code> recommend the chain, or compose your own with <code>/chain</code>.</p>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span class="step-command">/think "your decision"</span>
+          <span class="step-command">/chain model1 > model2 > model3</span>
+          <span class="step-command">/compare "problem" m1,m2</span>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3 class="step-title">Get a Decision Brief</h3>
+        <p style="font-size: 0.9375rem; color: var(--gray-500); margin-bottom: 12px;">A synthesized output: model outputs, tensions, blind spots and a clear recommendation.</p>
+        <div class="mini-brief">
+          <div class="brief-line"><span class="brief-label">Models agree:</span></div>
+          <div class="brief-line" style="color:#9ca3af; font-size: 0.625rem;">  Don't commit before validating ICP fit</div>
+          <div class="brief-line"><span class="brief-label">Blind spot:</span></div>
+          <div class="brief-line" style="color:#9ca3af; font-size: 0.625rem;">  Regulatory moat not modeled yet</div>
+          <div class="brief-line"><span class="brief-label">Recommendation:</span> <span class="brief-value">Wait</span></div>
+          <div class="brief-line" style="color:#9ca3af; font-size: 0.625rem;">  Confidence: medium</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAINING -->
+<section id="chaining">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Model chaining</div>
+      <h2>The killer feature</h2>
+      <p>Each model passes its insight to the next. The chain compounds. The output is richer than any single model could produce.</p>
+    </div>
+
+    <div class="chain-examples">
+
+      <!-- Chain 1 -->
+      <div class="chain-example">
+        <div class="chain-header">
+          <div>
+            <div class="chain-question">"Should we go enterprise?"</div>
+            <div style="margin-top: 4px; font-size: 0.8125rem; color: var(--gray-500);">Strategy decision: high stakes, long-cycle risk</div>
+          </div>
+          <div class="chain-badge">strategy</div>
+        </div>
+        <div class="chain-flow">
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">first-principles</div>
+              <div class="chain-node-insight">Strip inherited assumptions about what enterprise actually buys</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">inversion</div>
+              <div class="chain-node-insight">What kills this move? Long cycles, no champion, procurement drag</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">second-order</div>
+              <div class="chain-node-insight">If we win 2 logos: brand lifts SMB. If we miss: distraction kills core</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">trade-offs</div>
+              <div class="chain-node-insight">6 months of eng time vs. 12-month payback window</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node chain-result">
+            <div class="chain-box">
+              <div class="chain-node-name">Decision Brief</div>
+              <div class="chain-node-insight">Wait 6 months. Validate 3 enterprise champions first</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chain 2 -->
+      <div class="chain-example">
+        <div class="chain-header">
+          <div>
+            <div class="chain-question">"How should we price this?"</div>
+            <div style="margin-top: 4px; font-size: 0.8125rem; color: var(--gray-500);">Pricing decision: positioning, perception and elasticity</div>
+          </div>
+          <div class="chain-badge">pricing</div>
+        </div>
+        <div class="chain-flow">
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">anchoring</div>
+              <div class="chain-node-insight">First number sets the frame. Anchor high to make core feel like a deal</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">scarcity</div>
+              <div class="chain-node-insight">Seat limits and cohort gates justify premium pricing naturally</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">supply-demand</div>
+              <div class="chain-node-insight">Competitors at $49 are commoditizing. White space above $199</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">trade-offs</div>
+              <div class="chain-node-insight">Higher price: better customers, lower volume, more churn pressure</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node chain-result">
+            <div class="chain-box">
+              <div class="chain-node-name">Decision Brief</div>
+              <div class="chain-node-insight">Launch at $249. Test with anchor tier at $499</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chain 3 -->
+      <div class="chain-example">
+        <div class="chain-header">
+          <div>
+            <div class="chain-question">"Should I quit my job?"</div>
+            <div style="margin-top: 4px; font-size: 0.8125rem; color: var(--gray-500);">Life decision: irreversible, identity-level stakes</div>
+          </div>
+          <div class="chain-badge">personal</div>
+        </div>
+        <div class="chain-flow">
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">sunk-cost</div>
+              <div class="chain-node-insight">Years invested are not a reason to stay. Only future value counts</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">inversion</div>
+              <div class="chain-node-insight">What does staying cost you in 3 years? Opportunity: massive</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">local-maxima</div>
+              <div class="chain-node-insight">Current role is a local peak. Bigger peak requires descending first</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node">
+            <div class="chain-box">
+              <div class="chain-node-name">first-principles</div>
+              <div class="chain-node-insight">Strip status and salary. Core need: autonomy, compounding work</div>
+            </div>
+          </div>
+          <div class="chain-arrow">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-node chain-result">
+            <div class="chain-box">
+              <div class="chain-node-name">Decision Brief</div>
+              <div class="chain-node-insight">Quit with a 6-month runway. Build one revenue stream first</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="library">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">The library</div>
+      <h2>80 models. 8 decision types.</h2>
+      <p>Organized by what you need to do, not by academic discipline. Hover any category to explore.</p>
+    </div>
+
+    <div class="library-grid">
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #eff6ff;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #2563eb;"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Breaking Down Problems</div>
+        <div class="lib-models">
+          <span class="lib-tag">first-principles</span>
+          <span class="lib-tag">thought-experiment</span>
+          <span class="lib-tag">algorithms</span>
+          <span class="lib-tag">circle-of-competence</span>
+          <span class="lib-tag">map-territory</span>
+          <span class="lib-tag">occams-razor</span>
+          <span class="lib-tag">hanlons-razor</span>
+        </div>
+        <div class="lib-count">7 models</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #fef2f2;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #ef4444;"><path d="M9 3v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="lib-cat-name">Stress-Testing Decisions</div>
+        <div class="lib-models">
+          <span class="lib-tag">inversion</span>
+          <span class="lib-tag">second-order</span>
+          <span class="lib-tag">probabilistic</span>
+          <span class="lib-tag">margin-of-safety</span>
+          <span class="lib-tag">assumption-mapping</span>
+          <span class="lib-tag">experiment-design</span>
+        </div>
+        <div class="lib-count">6 models</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #f0fdf4;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #16a34a;"><path d="M4 14l4-4 3 3 3-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Understanding Systems</div>
+        <div class="lib-models">
+          <span class="lib-tag">feedback-loops</span>
+          <span class="lib-tag">emergence</span>
+          <span class="lib-tag">bottlenecks</span>
+          <span class="lib-tag">scale</span>
+          <span class="lib-tag">equilibrium</span>
+          <span class="lib-tag">critical-mass</span>
+          <span class="lib-tag">irreducibility</span>
+          <span class="lib-tag">diminishing-returns</span>
+          <span class="lib-tag">churn</span>
+        </div>
+        <div class="lib-count">11 models</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #fefce8;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #ca8a04;"><path d="M3 15l5-5 3 3 4-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Reading Markets and Value</div>
+        <div class="lib-models">
+          <span class="lib-tag">scarcity</span>
+          <span class="lib-tag">supply-demand</span>
+          <span class="lib-tag">trade-offs</span>
+          <span class="lib-tag">creative-destruction</span>
+          <span class="lib-tag">monopoly-competition</span>
+          <span class="lib-tag">efficiency</span>
+          <span class="lib-tag">specialization</span>
+          <span class="lib-tag">interdependence</span>
+        </div>
+        <div class="lib-count">12 models</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #faf5ff;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #9333ea;"><rect x="3" y="3" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M8 5.5h2M5.5 8v2M10 12.5h2M12.5 10v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Building and Growing</div>
+        <div class="lib-models">
+          <span class="lib-tag">mvp</span>
+          <span class="lib-tag">product-market-fit</span>
+          <span class="lib-tag">network-effects</span>
+          <span class="lib-tag">viral-growth</span>
+          <span class="lib-tag">defensibility</span>
+          <span class="lib-tag">marketplace</span>
+          <span class="lib-tag">build-measure-learn</span>
+          <span class="lib-tag">pivot-or-persevere</span>
+          <span class="lib-tag">customer-development</span>
+          <span class="lib-tag">bmc</span>
+          <span class="lib-tag">vpc</span>
+        </div>
+        <div class="lib-count">14 models</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #fff7ed;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #ea580c;"><path d="M9 9a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12c-3.5 0-5 1.5-5 3h10c0-1.5-1.5-3-5-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Overcoming Your Own Bias</div>
+        <div class="lib-models">
+          <span class="lib-tag">confirmation-bias</span>
+          <span class="lib-tag">sunk-cost</span>
+          <span class="lib-tag">anchoring</span>
+          <span class="lib-tag">loss-aversion</span>
+          <span class="lib-tag">availability-bias</span>
+          <span class="lib-tag">dunning-kruger</span>
+          <span class="lib-tag">incentives</span>
+        </div>
+        <div class="lib-count">10 models</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #f0fdfa;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #0d9488;"><path d="M4 9h10M4 5h10M4 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Communicating and Persuading</div>
+        <div class="lib-models">
+          <span class="lib-tag">audience</span>
+          <span class="lib-tag">framing</span>
+          <span class="lib-tag">contrast</span>
+          <span class="lib-tag">rhythm</span>
+        </div>
+        <div class="lib-count">4 models (art)</div>
+      </div>
+
+      <div class="lib-category">
+        <div class="lib-icon" style="background: #eff6ff;">
+          <svg viewBox="0 0 18 18" fill="none" style="color: #2563eb;"><path d="M9 3v3M9 12v3M3 9h3M12 9h3M5.6 5.6l2.1 2.1M10.3 10.3l2.1 2.1M10.3 7.7l2.1-2.1M5.6 12.4l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="lib-cat-name">Learning Faster</div>
+        <div class="lib-models">
+          <span class="lib-tag">model-chaining</span>
+          <span class="lib-tag">t-shaped</span>
+          <span class="lib-tag">learning-transfer</span>
+          <span class="lib-tag">five-hour-rule</span>
+        </div>
+        <div class="lib-count">4 models (learning)</div>
+      </div>
+
+    </div>
+
+    <div style="text-align: center; margin-top: var(--space-4);">
+      <span class="badge">
+        <span class="badge-dot"></span>
+        Run <code style="color: var(--blue);">/index</code> to browse all 80 models with descriptions
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="quick-start">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Quick start</div>
+      <h2>Four commands. That's all.</h2>
+      <p>You don't need to know any mental models to start. <code>/think</code> handles the routing.</p>
+    </div>
+
+    <div class="qs-grid">
+      <div class="qs-code-block">
+        <div class="qs-code-header">
+          <span class="qs-code-title">claude code session</span>
+          <span style="font-family: var(--font-mono); font-size: 0.6875rem; color: #4b5563;">mental-models-os/</span>
+        </div>
+        <div class="qs-code-body">
+          <div class="qs-line">
+            <span class="qs-cmd">/think</span>
+            <span class="qs-arg">"Your decision here"</span>
+          </div>
+          <div style="padding-left: 0; color: #6b7280; font-size: 0.6875rem; padding-bottom: 8px; padding-left: 0;"># Recommend + run the best chain automatically</div>
+          <div class="qs-line">
+            <span class="qs-cmd">/chain</span>
+            <span class="qs-arg">model1 > model2 > model3</span>
+          </div>
+          <div style="color: #6b7280; font-size: 0.6875rem; padding-bottom: 8px;"># Manual: compose your own chain</div>
+          <div class="qs-line">
+            <span class="qs-cmd">/compare</span>
+            <span class="qs-arg">"Problem" model1,model2</span>
+          </div>
+          <div style="color: #6b7280; font-size: 0.6875rem; padding-bottom: 8px;"># Run two models side-by-side</div>
+          <div class="qs-line">
+            <span class="qs-cmd">/index</span>
+          </div>
+          <div style="color: #6b7280; font-size: 0.6875rem;"># Browse all 80 models</div>
+        </div>
+      </div>
+
+      <div class="qs-cards">
+        <div class="qs-card">
+          <div class="qs-card-top">
+            <div class="qs-card-num">1</div>
+            <div class="qs-card-label">Start with /think</div>
+          </div>
+          <p>Describe your decision in plain language. The skill classifies it, recommends the right chain and runs each model in sequence.</p>
+        </div>
+        <div class="qs-card">
+          <div class="qs-card-top">
+            <div class="qs-card-num">2</div>
+            <div class="qs-card-label">Use pre-built chains</div>
+          </div>
+          <p>Check <code>chains/</code> for pre-built chains: market entry, pricing decision, should I quit, hiring decision and more.</p>
+        </div>
+        <div class="qs-card">
+          <div class="qs-card-top">
+            <div class="qs-card-num">3</div>
+            <div class="qs-card-label">Compose your own</div>
+          </div>
+          <p>Use <code>/chain model1 > model2 > model3 "your decision"</code> to compose a custom chain once you know which models you want.</p>
+        </div>
+        <div class="qs-card">
+          <div class="qs-card-top">
+            <div class="qs-card-num">4</div>
+            <div class="qs-card-label">Browse the library</div>
+          </div>
+          <p>Run <code>/index</code> to see all 80 models with descriptions and recommended use cases. Start narrowing down your toolkit.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Mental Models OS</div>
+      <div style="margin-top: 8px; font-size: 0.8125rem;">80 operational mental models for better decision-making.</div>
+    </div>
+    <div class="footer-meta">
+      <div>
+        Built by
+        <a href="https://linkedin.com/in/davidarnoux/" target="_blank" rel="noopener">David Arnoux</a>
+      </div>
+      <div class="footer-tag">Part of the GTM x AI Second Brain</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
